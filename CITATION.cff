@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The shield number of the stable marriage problem"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  The shield number of the stable marriage problem is the largest number such that every instance with n men and n
+  women has a complete matching with at least so many blocking pairs. This repository has a paper that proves a
+  conjecture of Ishida, that this number is the whole part of (n-1)^2/4, and two programs that check the statements on
+  small instances. Not peer reviewed. The programs and the data are under the MIT License. The paper and the text are
+  under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+keywords:
+  - stable marriage problem
+  - stable matching
+  - blocking pair
+  - preference lists
+  - extremal combinatorics

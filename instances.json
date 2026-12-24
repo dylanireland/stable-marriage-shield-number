@@ -1,0 +1,33 @@
+{
+  "example": {
+    "comment": "The example of Section 2. Every list begins with the person who is liked best. rounds: for k = 0, ..., 4 the women of B_k, their choices, the men who are left over, the new man m_k, the matching of the proof of Theorem 1.2 and all its blocking pairs.",
+    "men": {
+      "1": ["b", "a", "e", "d", "c"],
+      "2": ["c", "b", "e", "d", "a"],
+      "3": ["d", "c", "e", "a", "b"],
+      "4": ["a", "e", "d", "c", "b"],
+      "5": ["e", "c", "a", "d", "b"]
+    },
+    "women": {
+      "a": ["3", "2", "5", "4", "1"],
+      "b": ["4", "3", "5", "2", "1"],
+      "c": ["1", "4", "5", "3", "2"],
+      "d": ["1", "5", "2", "4", "3"],
+      "e": ["1", "2", "4", "3", "5"]
+    },
+    "z": "e",
+    "order": ["a", "b", "c", "d"],
+    "rounds": [
+      {"B": "a b c d", "choices": "1a 2b 3c 4d", "left over": "5", "m": "5", "matching": "1a 2b 3c 4d 5e", "blocking": "4a 4e"},
+      {"B": "a c d", "choices": "1a 2c 3d", "left over": "4 5", "m": "4", "matching": "1a 2c 3d 4e 5b", "blocking": "4a 5a 5c 5d"},
+      {"B": "a d", "choices": "1a 3d", "left over": "2 4 5", "m": "2", "matching": "1a 2e 3d 4c 5b", "blocking": "4a 4d 5a 5d"},
+      {"B": "d", "choices": "3d", "left over": "1 2 4 5", "m": "1", "matching": "1e 2a 3d 4c 5b", "blocking": "2d 4d 5d"},
+      {"B": "", "choices": "", "left over": "1 2 3 4 5", "m": "3", "matching": "1d 2a 3e 4c 5b", "blocking": "1e 2e 4e"}
+    ]
+  },
+  "average": {
+    "comment": "The instance of Remark 4.1. A row for every man, a column for every woman. a: number of women whom the man likes less than the woman. b: number of men whom the woman likes less than the man.",
+    "a": [[1, 2, 0, 3, 4], [1, 0, 4, 2, 3], [4, 0, 3, 1, 2], [3, 1, 2, 4, 0], [4, 0, 2, 1, 3]],
+    "b": [[3, 2, 4, 3, 0], [4, 3, 0, 2, 1], [0, 0, 1, 1, 2], [2, 1, 3, 0, 4], [1, 4, 2, 4, 3]]
+  }
+}

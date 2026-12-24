@@ -1,0 +1,396 @@
+% The shield number of the stable marriage problem. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The shield number of the stable marriage problem}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title{The shield number of the stable marriage problem}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{91B68, 05A05, 05D99, 68R05}
+\keywords{stable marriage problem, blocking pair, shield number, preference lists, alignments of permutations}
+
+\begin{document}
+
+\begin{abstract}
+How unstable can a complete matching of $n$ men and $n$ women be made? The shield number $\sigma(n)$ is the largest
+number such that every instance of the stable marriage problem of size $n$ has a complete matching with at least
+$\sigma(n)$ blocking pairs. Ishida conjectured that $\sigma(n)=\lfloor(n-1)^2/4\rfloor$, with a cyclic instance as an
+extremal example, and proved this for $n\le4$. That the cyclic instance has no matching with more blocking pairs is known
+from two formal proofs of October 2026, and we derive it from an identity of Corteel for permutations. We prove the
+lower bound, and so the conjecture, for all $n$. More exactly, for every instance and every $k$ with $0\le k\le n-1$ there
+are a complete matching, a set of $k$ men and a set of $n-1-k$ women such that each of these men forms a blocking pair
+with each of these women. The existence of such rectangles of blocking pairs was open for $n\ge5$. The sum $n-1$ of the
+two sizes is best possible for every $k\ge1$. The proof takes half a page: the women choose one after the other the man whom
+they like least among those who are left, and when one woman drops out, exactly one more man is left over. The matching is
+found in $O(n^2)$ steps, which is linear in the length of the lists.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The question}
+
+An \emph{instance} of the stable marriage problem of size $n$ consists of $n$ men and $n$ women. Every man ranks all women
+and every woman ranks all men, each in a strict order. A \emph{complete matching} $\mu$ gives every man $m$ a partner
+$\mu(m)$, so that every woman is the partner of exactly one man. A man $m$ and a woman $w$ form a \emph{blocking pair} of
+$\mu$, or \emph{block} $\mu$, if $m$ prefers $w$ to $\mu(m)$ and $w$ prefers $m$ to her partner $\mu^{-1}(w)$. By the
+theorem of Gale and Shapley \cite{GS} every instance has a complete matching without blocking pairs. Ishida \cite{Ishida}
+asks for the opposite: how many blocking pairs can we have in every instance? For an instance $S$ let $\beta(S)$ be the
+largest number of blocking pairs of a complete matching, and let
+\[
+  \sigma(n)=\min_S\beta(S),
+\]
+where $S$ runs through all instances of size $n$. This is the \emph{shield number}: a good shield is an instance in which
+no complete matching has many blocking pairs.
+
+In the \emph{cyclic instance} $C_n$ the men and the women are numbered $0,1,\dots,n-1$. Man $g$ ranks the women in the order
+$g,g+1,\dots,g-1$, beginning with the one he likes best, and woman $h$ ranks the men in the order $h+1,h+2,\dots,h$, where
+the numbers are taken modulo $n$. So the woman whom a man likes best is the one who likes him least. The following is
+called the Shield-Core conjecture.
+
+\begin{conjecture}[Ishida {\cite[Section 1.1]{Ishida}}]\label{conj:main}
+For every $n\ge1$ we have $\sigma(n)=\beta(C_n)=\lfloor(n-1)^2/4\rfloor$.
+\end{conjecture}
+
+\subsection{What was known}
+
+Ishida proved $\sigma(n)\ge\lceil n(n-2)/6\rceil$ by taking the average over all complete matchings
+\cite[Theorem 3.2]{Ishida}. That this average is at least $n(n-2)/6$ in every instance is already contained in a paper of
+Eriksson and H\"aggstr\"om from 2008 \cite[Section 4]{EH}. Ishida also found a complete matching of $C_n$ with
+$\lfloor(n-1)^2/4\rfloor$ blocking pairs \cite[Theorem 5.3]{Ishida}. For $n\le4$ the two numbers agree, and Ishida
+concludes that the conjecture is true there.
+
+In this matching of $C_n$ the blocking pairs are exactly the pairs in $A\times B$ for a set $A$ of men and a set $B$ of
+women. Two conditions of the kind of Hall's theorem describe for which sets $A$ and $B$ an instance has a complete matching
+that is blocked by all pairs in such a rectangle, a \emph{blocking biclique} in \cite[Lemma 6.1]{Ishida}. For $n\le4$ every
+instance has such sets with $|A|\,|B|\ge\lfloor(n-1)^2/4\rfloor$ \cite[Proposition 6.7]{Ishida}. For $n=4$ this was checked by
+computer. Whether it is true for all $n$ was left open \cite[Section 8]{Ishida}.
+
+The bound $\beta(C_n)\le\lfloor(n-1)^2/4\rfloor$ was also left open in \cite{Ishida}. Two projects that use the proof
+assistant Lean proved it in October 2026, AFTD \cite{AFTD} on 2 October and the Omega Institute \cite{OI} on 3 and
+4 October. Both say that the inequality $\sigma(n)\ge\beta(C_n)$ remains open. In \cite{OI} it is also noticed that the
+blocking pairs of a matching of $C_n$ are the alignments of a permutation, which were studied by Williams \cite{Williams}
+and Corteel \cite{Corteel}. In Section~\ref{sec:cyclic} we use this to derive the bound in a few lines.
+
+\subsection{The results}
+
+What was missing is the lower bound for arbitrary instances.
+
+\begin{theorem}\label{thm:main}
+Let an instance of size $n$, a woman $z$ and a number $k$ with $0\le k\le n-1$ be given. Then there are a complete matching
+$\mu$, a set $A$ of $k$ men and a set $B$ of $n-1-k$ women such that all pairs in $A\times B$ block $\mu$. They can be chosen
+so that $z$ is not in $B$ and is not the partner of a man in $A$.
+\end{theorem}
+
+By symmetry we can prescribe the man who is left over instead of $z$. For $k=\lfloor(n-1)/2\rfloor$ the set $A\times B$ has
+$\lfloor(n-1)/2\rfloor\lceil(n-1)/2\rceil=\lfloor(n-1)^2/4\rfloor$ elements. So $\beta(S)\ge\lfloor(n-1)^2/4\rfloor$ for every
+instance $S$ of size $n$, and together with the bound for $C_n$ we get the following result.
+
+\begin{corollary}\label{cor:main}
+Conjecture~\ref{conj:main} is true for every $n$.
+\end{corollary}
+
+In other words, about a quarter of all pairs can be made to block at the same time, whatever the lists are. The matching can be
+found in $O(n^2)$ steps (Proposition~\ref{prop:steps}). The theorem also settles the question about blocking bicliques in
+\cite[Section 8]{Ishida}: for all $n$ and $k$, every instance has sets $A$ and $B$ of sizes $k$ and $n-1-k$ that satisfy the
+two conditions in \cite[Lemma 6.1]{Ishida}. The sum $n-1$ of the two sizes is best possible for every $k\ge1$
+(Proposition~\ref{prop:shape}). Section~\ref{sec:remarks} shows that a stronger inequality, which is suggested by
+\cite[Section 4]{Ishida}, is false for $n=5$, and looks at unequal numbers of men and women and at incomplete lists.
+
+\section{The proof of the theorem}\label{sec:proof}
+
+Let $M$ be the set of the men and $W$ the set of the women of an instance of size $n$, and let $z\in W$.
+
+\subsection{Choosing from the bottom}
+
+We fix an order of the $n-1$ women in $W\setminus\{z\}$. For a set $B\subseteq W\setminus\{z\}$ let the women of $B$ choose
+one after the other, in the fixed order. Each of them takes the man whom she likes least among the men in $M$ who are still
+there. Let $p_B(w)$ be the man whom $w$ takes, and let $L(B)$ be the set of the men who are left over at the end. So
+$|L(B)|=n-|B|$.
+
+\begin{lemma}\label{lem:round}
+Let $B\subseteq W\setminus\{z\}$ and $w\in B$.
+\begin{enumerate}
+\item[(a)] The woman $w$ prefers every man in $L(B)$ to $p_B(w)$.
+\item[(b)] The set $L(B\setminus\{w\})$ consists of the men in $L(B)$ and one more man.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The men in $L(B)$ were still there when $w$ chose, and she took the one whom she likes least.
+
+(b) Compare the round in which all women of $B$ choose with the round without $w$. Until it is the turn of $w$, the same men
+are there in both rounds. After her turn there is one more man in the second round, namely $x=p_B(w)$. This difference of
+one man remains. To see this, let $y$ be a woman who chooses later, let $x$ be the additional man at that time, and let $a$
+be the man whom $y$ takes in the first round. In the second round she can choose among the same men and $x$. So she takes
+$a$ or $x$, and then the additional man is $x$ or $a$.
+\end{proof}
+
+\subsection{The construction}
+
+Let $B_0=W\setminus\{z\}$. The set $L(B_0)$ has one element $m_0$. For $i=0,1,\dots,n-2$ let
+\begin{itemize}
+\item $w_{i+1}$ be the woman whom $m_i$ likes least among the women in $B_i$,
+\item $B_{i+1}=B_i\setminus\{w_{i+1}\}$, and
+\item $m_{i+1}$ be the man who is in $L(B_{i+1})$ but not in $L(B_i)$. By Lemma~\ref{lem:round}(b) there is exactly one.
+\end{itemize}
+Thus $|B_i|=n-1-i$ and $L(B_i)=\{m_0,m_1,\dots,m_i\}$ for $0\le i\le n-1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $0\le k\le n-1$. We put
+\[
+  \mu(m_i)=w_{i+1}\ \text{ for }0\le i<k,\qquad \mu(m_k)=z,\qquad \mu(p_{B_k}(w))=w\ \text{ for }w\in B_k.
+\]
+The women $w_1,\dots,w_k$, the woman $z$ and the women in $B_k$ are all women, and the women in $B_k$ take all men except
+$m_0,\dots,m_k$. So $\mu$ is a complete matching. Let $A=\{m_0,\dots,m_{k-1}\}$ and $B=B_k$. These sets have $k$ and
+$n-1-k$ elements, $z$ is not in $B$, and her partner $m_k$ is not in $A$.
+
+Let $m_i\in A$ and $w\in B$. Since $i<k$, the set $B$ is contained in $B_{i+1}=B_i\setminus\{w_{i+1}\}$. So $w$ is one of the
+women in $B_i$ and different from $w_{i+1}$, whom $m_i$ likes least among them. Hence $m_i$ prefers $w$ to
+$w_{i+1}=\mu(m_i)$. Moreover, $m_i$ is in $L(B)$. By Lemma~\ref{lem:round}(a) the woman $w$ prefers him to $p_B(w)$, who is
+her partner. So $(m_i,w)$ blocks $\mu$.
+\end{proof}
+
+\begin{proposition}\label{prop:steps}
+The matching in Theorem~\ref{thm:main} can be found in $O(n^2)$ steps. This is linear in the length $2n^2$ of the lists.
+\end{proposition}
+
+\begin{proof}
+First write down the place of every man in the list of every woman. After these $n^2$ steps a woman can compare two men in
+one step. In the round for $B_0$ every woman goes through her list from the end until she finds a man who is still there.
+This takes at most $n$ steps for each woman.
+
+When $w_{i+1}$ drops out, the round need not be repeated. By the proof of Lemma~\ref{lem:round}(b) we only have to follow the
+additional man $x$. At first he is the man of $w_{i+1}$. We go through the women in $B_{i+1}$ who come after her. If such a
+woman likes $x$ less than her man $a$, then she takes $x$, and $a$ is the additional man from now on. The last additional
+man is $m_{i+1}$. This takes at most $n$ steps, and so does the search for $w_{i+2}$ in the list of $m_{i+1}$, from its end.
+There are fewer than $n$ such changes.
+\end{proof}
+
+\subsection{An example}\label{sec:example}
+
+Table~\ref{tab:example} shows an instance with the men $1,2,3,4,5$ and the women $a,b,c,d,e$. Let $z=e$, and let the other
+women choose in alphabetical order.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cccc}
+\toprule
+man & his list & woman & her list\\
+\midrule
+$1$ & $b\;a\;e\;d\;c$ & $a$ & $3\;2\;5\;4\;1$\\
+$2$ & $c\;b\;e\;d\;a$ & $b$ & $4\;3\;5\;2\;1$\\
+$3$ & $d\;c\;e\;a\;b$ & $c$ & $1\;4\;5\;3\;2$\\
+$4$ & $a\;e\;d\;c\;b$ & $d$ & $1\;5\;2\;4\;3$\\
+$5$ & $e\;c\;a\;d\;b$ & $e$ & $1\;2\;4\;3\;5$\\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{clccc}
+\toprule
+$i$ & choices & $L(B_i)$ & $m_i$ & $w_{i+1}$\\
+\midrule
+$0$ & $1a\;\;2b\;\;3c\;\;4d$ & $5$ & $5$ & $b$\\
+$1$ & $1a\;\;2c\;\;3d$ & $4,5$ & $4$ & $c$\\
+$2$ & $1a\;\;3d$ & $2,4,5$ & $2$ & $a$\\
+$3$ & $3d$ & $1,2,4,5$ & $1$ & $d$\\
+$4$ & & $1,2,3,4,5$ & $3$ & \\
+\bottomrule
+\end{tabular}
+\caption{Left: the lists, beginning with the person who is liked best. Right: the rounds of the construction.}
+\label{tab:example}
+\end{table}
+
+In the first round $a$ takes $1$. Woman $b$ likes $1$ least, too, but he is gone, so she takes $2$. In the same way $c$ takes
+$3$ and $d$ takes $4$. The man $m_0=5$ is left over. Among $a,b,c,d$ he likes $b$ least, so $w_1=b$ drops out. Now $2$ is
+there when $c$ chooses, and then $3$ is there when $d$ chooses. This time $m_1=4$ is left over in addition to $5$. He likes
+$b$ least, but she has dropped out, so $w_2=c$.
+
+For $k=2$ we get the matching $5b,4c,2e,1a,3d$ with $A=\{5,4\}$ and $B=\{a,d\}$. Man $5$ prefers $a$ and $d$ to $b$, and man
+$4$ prefers them to $c$. The women $a$ and $d$ have the men whom they like least. So the four pairs $5a$, $5d$, $4a$ and
+$4d$ block, as the theorem promises. This matching has no other blocking pairs. The largest number for this instance is
+$\beta(S)=7$.
+
+\section{The cyclic instance}\label{sec:cyclic}
+
+For $g,h\in\{0,1,\dots,n-1\}$ let $d(g,h)\in\{0,1,\dots,n-1\}$ be the remainder of $h-g$ modulo $n$. In $C_n$ man $g$ prefers
+women $h$ with small $d(g,h)$, and woman $h$ prefers men $g$ with large $d(g,h)$. So the pair $(g,h)$ blocks a complete
+matching $\mu$ of $C_n$ if and only if
+\begin{equation}\label{eq:block}
+  d(g',h)<d(g,h)<d(g,\mu(g)),\qquad\text{where }g'=\mu^{-1}(h),
+\end{equation}
+see \cite[Proposition 5.1]{Ishida}. We regard $\mu$ as a permutation of the numbers $0,1,\dots,n-1$. Two numbers $i<j$ form a
+\emph{crossing} of $\mu$ if $i<j\le\mu(i)<\mu(j)$ or $\mu(i)<\mu(j)<i<j$.
+
+\begin{proposition}\label{prop:cyclic}
+Let $\mu$ be a complete matching of $C_n$, let $q$ be the number of men $g$ with $\mu(g)<g$, and let $c$ be the number of
+crossings of $\mu$. Then $\mu$ has exactly $q(n-1-q)-c$ blocking pairs. In particular,
+$\beta(C_n)\le\lfloor(n-1)^2/4\rfloor$.
+\end{proposition}
+
+The inequality is the result of \cite{AFTD} and \cite{OI}. Here is a derivation from the literature on permutations.
+
+\begin{proof}
+A man and his partner do not block. So let $g\ne g'$ be two men and $h=\mu(g')$. If $g\le\mu(g)$, then the right inequality in
+\eqref{eq:block} says that $g\le h<\mu(g)$, and then the left one says that $g<g'\le h$. If $\mu(g)<g$, then the right
+inequality says that $h\ge g$ or $h<\mu(g)$. For $h\ge g$ the left inequality again says that $g<g'\le h$. For $h<\mu(g)$ it
+says that $g'\le h$ or $g<g'$. Hence the pair $(g,\mu(g'))$ blocks $\mu$ if and only if one of the following four statements is true:
+\begin{align*}
+  &g<g'\le\mu(g')<\mu(g),   &&\mu(g')<\mu(g)<g<g',\\
+  &\mu(g)<g<g'\le\mu(g'),   &&g'\le\mu(g')<\mu(g)<g .
+\end{align*}
+These are the cases in Corteel's definition of an alignment of the permutation $\mu$ \cite[Section 2]{Corteel}, so the
+number of blocking pairs of $\mu$ is the number of its alignments. By \cite[Proposition 5]{Corteel} a permutation of $n$
+numbers, $k$ of which satisfy $g\le\mu(g)$, has altogether $(k-1)(n-k)$ alignments and crossings. With $k=n-q$ this is the
+first claim. The second one follows, because $q$ and $n-1-q$ are two integers with the sum $n-1$.
+\end{proof}
+
+With \cite[Theorem 5.3]{Ishida} or Theorem~\ref{thm:main} we get $\beta(C_n)=\lfloor(n-1)^2/4\rfloor$, and
+Corollary~\ref{cor:main} is proved. The matchings of $C_n$ that reach this number are the permutations without crossings for
+which $q$ is $(n-1)/2$, rounded up or down. For given $q=n-k$ there are $\frac1n\binom nk\binom n{k-1}$ permutations without
+crossings, by a result of Williams \cite[Proposition 6.1]{Williams}.
+
+\begin{proposition}\label{prop:shape}
+Let $n\ge2$, let $A$ be a nonempty set of men and $B$ a nonempty set of women of $C_n$ with $|A|+|B|=n$. Then no complete
+matching of $C_n$ is blocked by all pairs in $A\times B$.
+\end{proposition}
+
+\begin{proof}
+Suppose that $\mu$ is such a matching. The partner of a man in $A$ is not in $B$, since the two do not form a blocking pair.
+There are only $n-|B|=|A|$ women who are not in $B$. So all of them have partners in $A$, and every man who is not in $A$
+has a partner in $B$. Choose a man $g\in A$ such that $g'=g-1$, taken modulo $n$, is not in $A$, and let $h=\mu(g')\in B$.
+Since $(g,h)$ blocks $\mu$, we have $d(g',h)<d(g,h)<d(g,\mu(g))\le n-1$ by \eqref{eq:block}. But $d(g,h)<n-1$ implies
+$d(g-1,h)=d(g,h)+1$. This is a contradiction.
+\end{proof}
+
+Hence, for $a,b\ge1$, every instance of size $n$ has a complete matching with a blocking rectangle of $a$ men and $b$ women
+if and only if $a+b\le n-1$. For the same reason we cannot prescribe both persons who are left over in
+Theorem~\ref{thm:main} if $1\le k\le n-2$. They are partners. If we add two persons to $C_{n-1}$ and could prescribe them,
+the other pairs would form a complete matching of $C_{n-1}$ with a rectangle that Proposition~\ref{prop:shape} excludes.
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}\label{rem:benchmark}
+Let $a(m,w)$ be the number of women whom $m$ likes less than $w$, and $b(m,w)$ the number of men whom $w$ likes less than
+$m$. For an instance $S$ of size $n$ let $T(S)$ be the sum of all $n^2$ numbers $\min(a(m,w),b(m,w))$, divided by $n$. Ishida
+proved $T(S)\ge\lfloor(n-1)^2/4\rfloor$, with equality for $C_n$ \cite[Corollary 4.2]{Ishida}, and left open whether every
+instance has a random matching with at least $T(S)$ blocking pairs on average. This would imply $\beta(S)\ge T(S)$, which is
+stronger than our lower bound. The inequality $\beta(S)\ge T(S)$ is true for all instances with $n\le4$, by a computer check
+of all of them. For $n=5$ it is false. Let $S$ be given by the matrices
+\[
+  (a(m,w))=\begin{pmatrix}1&2&0&3&4\\1&0&4&2&3\\4&0&3&1&2\\3&1&2&4&0\\4&0&2&1&3\end{pmatrix},\qquad
+  (b(m,w))=\begin{pmatrix}3&2&4&3&0\\4&3&0&2&1\\0&0&1&1&2\\2&1&3&0&4\\1&4&2&4&3\end{pmatrix}
+\]
+with a row for every man and a column for every woman. The sum of the $25$ minima is $26$, so $T(S)=26/5$. But none of the
+$120$ complete matchings has more than $5$ blocking pairs. We found this instance by a computer search, and both programs in
+Section~\ref{sec:programs} confirm it.
+\end{remark}
+
+\begin{remark}\label{rem:unequal}
+Let there be $N$ men and only $n<N$ women. Everybody ranks the whole other side and prefers every partner to being alone, and
+we consider the matchings in which all women have partners. We start the construction with the set of all women as $B_0$.
+Then $N-n$ men are left over at the beginning, and in every step we can take for $m_i$ any man in $L(B_i)$ who has not been
+used before. The men in $L(B_k)$ who have not been used stay alone, and all pairs in $L(B_k)\times B_k$ block. So for
+$0\le t\le n$ there is a matching with a blocking rectangle of $N-t$ men and $t$ women. For $n\ge N/2$ this gives
+$\lfloor N^2/4\rfloor$ blocking pairs. For $N\le8$ the largest of the numbers $t(N-t)$ with $0\le t\le n$ cannot be improved:
+our second program shows that no matching has more blocking pairs if we take from $C_N$ all men, but only the women
+$\lfloor iN/n\rfloor$ with $0\le i<n$.
+\end{remark}
+
+\begin{remark}\label{rem:incomplete}
+Let $u$ of the $n^2$ pairs be unacceptable, because one of the two refuses the other. Only acceptable pairs can be matched and
+can block, and everybody prefers an acceptable partner to being alone. Put the persons with whom somebody cannot be matched at
+the end of the list, apply Theorem~\ref{thm:main}, and separate the unacceptable pairs of $\mu$. The acceptable pairs in
+$A\times B$ still block. So there is a matching with at least $k(n-1-k)-u$ blocking pairs.
+\end{remark}
+
+\section{Programs}\label{sec:programs}
+
+Two Python programs without shared code accompany this paper as ancillary files. They need no other packages and less than
+a minute each. The first one, \file{verify.py}, compares the construction of Section~\ref{sec:proof} with the definition of a
+blocking pair, for all instances with $n\le3$ and for $1808$ other instances with $n\le80$, always for all $k$, and counts the
+steps. It goes through all complete matchings of $C_n$ for $n\le8$ and tests Remarks~\ref{rem:unequal}
+and~\ref{rem:incomplete} on random instances. The second one, \file{second\_check.py}, does not use the construction. It
+confirms Theorem~\ref{thm:main} for all $24^8=110{,}075{,}314{,}176$ instances with $n=4$. This is possible because the lists of
+the men and the lists of the women can be treated separately, as in \cite[Proposition 6.7]{Ishida}. It compares $\beta(S)$
+with $\lfloor(n-1)^2/4\rfloor$ and with $T(S)$ for all instances with $n\le4$, and it checks the identity in
+Proposition~\ref{prop:cyclic} for $n\le7$ and the last statement of Remark~\ref{rem:unequal}. Both programs check the example
+in Section~\ref{sec:example} and the instance in Remark~\ref{rem:benchmark}. The theorem, its corollary and the propositions do
+not depend on any computation.
+
+\section{Open questions}
+
+Is $C_n$ for $n\ge4$ the only instance of size $n$ with $\beta(S)=\sigma(n)$, up to the names of the persons? The second
+program shows this for $n=4$. For $n=3$ there are two others, up to the names and the exchange of men and women.
+
+Is the bound in Remark~\ref{rem:unequal} best possible for all $N$ and $n$? What is the analogue of Theorem~\ref{thm:main}
+for college admissions \cite{GS}, where a college has several places?
+
+Can $\beta(S)$ be computed in polynomial time? Since $\beta(S)\le n(n-1)$, the matching in Theorem~\ref{thm:main} has at least
+about a quarter of the largest possible number of blocking pairs.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes
+full responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{AFTD}
+X. Wang, C. Yang, S. Xing, R. Yu, and B. Li, AFTD: an open programme for auto-formalizing theoretical domains, preprint,
+16 December 2026. \href{https://arxiv.org/abs/2612.25922v1}{arXiv:2612.25922v1}. The proof is the file
+\file{HollowShellBlockingPairsNcardLe.lean}, published on 2 October 2026 in
+\url{https://github.com/rainwangphy/aftd-platform}.
+
+\bibitem{Corteel}
+S. Corteel, Crossings and alignments of permutations, \emph{Adv. in Appl. Math.} \textbf{38} (2007), 149-163.
+\href{https://arxiv.org/abs/math/0601469}{arXiv:math/0601469}, whose numbering we use.
+
+\bibitem{EH}
+K. Eriksson and O. H\"aggstr\"om, Instability of matchings in decentralized markets with various preference structures,
+\emph{Internat. J. Game Theory} \textbf{36} (2008), 409-420.
+\href{https://doi.org/10.1007/s00182-007-0081-6}{doi:10.1007/s00182-007-0081-6}.
+
+\bibitem{GS}
+D. Gale and L. S. Shapley, College admissions and the stability of marriage, \emph{Amer. Math. Monthly} \textbf{69}
+(1962), 9-15. \href{https://doi.org/10.1080/00029890.1962.11989827}{doi:10.1080/00029890.1962.11989827}.
+
+\bibitem{Ishida}
+Y. Ishida, A quadratic lower bound for the shield number of the stable marriage problem: rearrangement, extremal
+construction, and biclique realizability, preprint, 14 July 2026.
+\href{https://arxiv.org/abs/2609.17418v1}{arXiv:2609.17418v1}.
+
+\bibitem{OI}
+The Omega Institute, issue 12486, opened on 3 October 2026, and pull request 12685, merged on 4 October 2026, in the
+repository trureturing, \url{https://github.com/the-omega-institute/trureturing/issues/12486}. The proof is the file
+\file{CyclicStableMarriageBlockingBound.lean}.
+
+\bibitem{Williams}
+L. K. Williams, Enumeration of totally positive Grassmann cells, \emph{Adv. Math.} \textbf{190} (2005), 319-342.
+\href{https://arxiv.org/abs/math/0307271v2}{arXiv:math/0307271v2}, whose numbering we use.
+
+\end{thebibliography}
+
+\end{document}
