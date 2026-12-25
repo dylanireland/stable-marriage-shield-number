@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.07609](https://hexagonmath.org/2612.07609).
 
 Five men and five women form five pairs. Everybody has a list of all persons of the other side, from best to
 worst. A man and a woman who are not partners form a blocking pair if both like each other more than their own

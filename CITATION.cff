@@ -7,6 +7,7 @@ authors:
     given-names: Dylan
 version: 1.0.0
 date-released: 2026-12-24
+url: "https://hexagonmath.org/2612.07609"
 license: MIT
 abstract: >-
   The shield number of the stable marriage problem is the largest number such that every instance with n men and n
