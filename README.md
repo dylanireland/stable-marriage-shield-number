@@ -69,8 +69,7 @@ other instances with up to 80 men and 80 women, and compares the result with the
     python3 second_check.py
 
 This takes about half a minute. It shares no code with the first program and does not know the construction. For
-4 men and 4 women it shows that the theorem holds for all 110075314176 possible choices of the lists. Both
-programs run on GitHub after every change.
+4 men and 4 women it shows that the theorem holds for all 110075314176 possible choices of the lists.
 
 The programs only cover small cases. That the theorem holds for every n rests on the proof, which does not use
 them.
